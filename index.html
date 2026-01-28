@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Лучший NFT Shop</title>
+<style>
+:root{
+  --violet:#8a2be2;
+  --purple:#5b1fa6;
+  --orange:#ff8c00;
+  --mint:#00c896;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;min-height:100vh;background:linear-gradient(135deg,var(--purple),var(--violet));display:flex;justify-content:center;align-items:center;color:#fff;overflow:hidden}
+body::before{
+  content:"";
+  position:absolute;inset:0;
+  background-image:url("https://i.imgur.com/4AiXzf8.png");
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:cover;
+  opacity:.12;
+  filter:drop-shadow(0 0 30px rgba(0,136,204,.35));
+  z-index:0;
+}
+.app{position:relative;z-index:1;width:900px}
+.card{background:rgba(0,0,0,.35);padding:30px;border-radius:20px;box-shadow:0 20px 40px rgba(0,0,0,.4);margin-bottom:20px;transition:0.3s}
+.card h2{text-align:center;margin-bottom:20px;font-family:'Segoe UI',sans-serif;font-weight:700;font-size:28px;text-shadow:0 0 10px #000}
+input{width:100%;padding:12px;border-radius:12px;border:none;margin-bottom:12px;font-size:14px;background:#111;color:#fff;outline:none;transition:0.3s}
+input:focus{box-shadow:0 0 10px var(--mint)}
+button{width:100%;padding:12px;border-radius:20px;border:none;background:var(--violet);color:#fff;font-size:16px;cursor:pointer;transition:0.3s}
+button:hover{opacity:.92;transform:scale(1.03)}
+.hidden{display:none}
+
+/* ADMIN FAB */
+.admin-fab{position:fixed;top:14px;right:14px;z-index:25;display:none}
+.admin-fab button{width:auto;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,#ffb347,#ff8c00);color:#000;font-weight:700;box-shadow:0 10px 25px rgba(0,0,0,.35)}
+
+/* ADMIN PANEL */
+.admin-panel{position:fixed;top:0;right:-450px;width:420px;height:100vh;background:linear-gradient(180deg,#1b1b1b,#0f0f0f);z-index:30;transition:right .35s ease;box-shadow:-20px 0 40px rgba(0,0,0,.6);padding-bottom:20px;display:flex;flex-direction:column;overflow-y:auto;}
+.admin-panel.open{right:0}
+.admin-head{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.admin-head img{width:38px;height:38px;filter:drop-shadow(0 0 10px rgba(0,136,204,.8))}
+.admin-head h3{margin:0;font-size:20px}
+.admin-close{font-size:20px;cursor:pointer;padding:4px 8px;background:#ff5555;border-radius:8px;font-weight:700;transition:0.3s}
+.admin-close:hover{opacity:.85}
+
+/* ADMIN BODY */
+.admin-body{padding:16px;display:flex;flex-direction:column;gap:16px}
+.admin-body label{font-size:12px;opacity:.8}
+.admin-body input{background:#111;color:#fff;border:1px solid rgba(255,255,255,.08);padding:10px;font-size:14px}
+.admin-actions{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.admin-actions button{padding:12px;border-radius:14px;font-weight:700;background:linear-gradient(135deg,#00e0a8,#00c896);border:none;color:#000;cursor:pointer;transition:0.3s}
+.admin-actions button:hover{opacity:.9}
+.admin-actions .danger{background:linear-gradient(135deg,#ff6b6b,#ff3b3b);color:#fff}
+
+/* NFT GRID */
+.nft-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px}
+.nft-card{background:rgba(255,255,255,.08);border-radius:14px;padding:10px;text-align:center;position:relative;transition:0.3s}
+.nft-card:hover{transform:translateY(-5px);box-shadow:0 15px 30px rgba(0,0,0,.5)}
+.nft-wrapper{position:relative;width:100%;padding-top:100%;border-radius:12px;overflow:hidden;margin-bottom:8px}
+.nft-wrapper video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.price{margin:8px 0;font-weight:700;color:#00ffcc}
+.buy-btn{background:var(--mint);margin-top:6px;font-size:14px}
+.buy-btn:disabled{background:gray;cursor:not-allowed}
+.status{padding:4px 10px;border-radius:20px;font-size:12px;display:inline-block}
+.available{background:rgba(0,255,0,.25)}
+.unavailable{background:rgba(255,0,0,.3);opacity:.6}
+
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;justify-content:center;align-items:center;z-index:50}
+.modal-content{background:#1c1c1c;padding:25px;border-radius:16px;text-align:center;width:350px}
+.modal-content h3{margin-bottom:16px}
+.payment-option{padding:10px;margin:6px 0;background:linear-gradient(135deg,#8a2be2,#5b1fa6);border-radius:12px;cursor:pointer;transition:0.2s}
+.payment-option:hover{opacity:.85;transform:scale(1.02)}
+</style>
+</head>
+<body>
+
+<!-- ADMIN FAB -->
+<div class="admin-fab" id="adminFab">
+  <button onclick="toggleAdminPanel()">⚙️ Admin</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-panel" id="adminPanel">
+  <div class="admin-head">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" alt="TG" />
+      <h3>Admin Panel</h3>
+    </div>
+    <div class="admin-close" onclick="toggleAdminPanel()">X</div>
+  </div>
+  <div class="admin-body">
+    <label>Название NFT</label>
+    <input id="aName" placeholder="NFT Gift" />
+    <label>Ссылка на видео</label>
+    <input id="aVideo" placeholder="https://...mp4" />
+    <label>Цена (сум)</label>
+    <input id="aPrice" placeholder="150000" />
+    <div class="admin-actions">
+      <button onclick="adminAdd()">Добавить NFT</button>
+      <button class="danger" onclick="adminToggle()">Вкл/Выкл продажу</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <!-- LOGIN -->
+  <div class="card" id="login">
+    <h2>Добро пожаловать в лучший NFT Shop</h2>
+    <input type="text" id="email" placeholder="Логин или Telegram @username" />
+    <input type="password" id="pass" placeholder="Пароль" />
+    <button onclick="enterApp()">Войти</button>
+    <button type="button" onclick="registerUser()" style="margin-top:10px;background:#00c896">Регистрация</button>
+  </div>
+
+  <!-- APP -->
+  <div class="card hidden" id="nftApp">
+    <h2>NFT Gifts</h2>
+    <div class="nft-grid" id="nftGrid"></div>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL (без Visa) -->
+<div class="modal" id="paymentModal" onclick="if(event.target===this)closePayment()">
+  <div class="modal-content">
+    <h3 id="paymentTitle"></h3>
+    <div id="paymentOptions"></div>
+    <button onclick="closePayment()" style="margin-top:6px;background:#ff5555">Отмена</button>
+  </div>
+</div>
+
+<script>
+// === ADMIN CREDS ===
+const ADMIN_LOGIN = 'jama';
+const ADMIN_PASS  = '0800';
+let admin = false;
+
+const login = document.getElementById('login');
+const nftApp = document.getElementById('nftApp');
+const grid = document.getElementById('nftGrid');
+const modal = document.getElementById('paymentModal');
+const title = document.getElementById('paymentTitle');
+const paymentOptions = document.getElementById('paymentOptions');
+const adminFab = document.getElementById('adminFab');
+const adminPanel = document.getElementById('adminPanel');
+
+let nfts = [];
+let purchases = [];
+let pendingPayments = [];
+const videos = [
+  'https://www.w3schools.com/html/mov_bbb.mp4',
+  'https://www.w3schools.com/html/movie.mp4'
+];
+for (let i = 1; i <= 12; i++) {
+  nfts.push({
+    name: 'NFT Gift #' + i,
+    video: videos[Math.floor(Math.random() * videos.length)],
+    price: Math.floor(Math.random() * 50000) + 100000,
+    available: true
+  });
+}
+
+function render() {
+  grid.innerHTML = '';
+  nfts.forEach((n, i) => {
+    const d = document.createElement('div');
+    d.className = 'nft-card';
+    d.innerHTML = `
+      <div class="nft-wrapper"><video src="${n.video}" autoplay loop muted></video></div>
+      <strong>${n.name}</strong>
+      <div class="price">${n.price.toLocaleString()} сум</div>
+      <span class="status ${n.available ? 'available' : 'unavailable'}">${n.available ? 'В продаже' : 'Снято'}</span>
+      <button class="buy-btn" ${n.available ? '' : 'disabled'} onclick="openPay('${n.name}')">Получить</button>
+      ${admin ? `<button onclick="removeNFT(${i})" style="margin-top:6px;background:#ff4444">Удалить</button>` : ''}
+    `;
+    grid.appendChild(d);
+  });
+}
+
+function enterApp() {
+  const email = document.getElementById('email').value.trim();
+  const pass  = document.getElementById('pass').value.trim();
+
+  if (!email || !pass) {
+    alert('Введите логин и пароль');
+    return;
+  }
+
+  const users = JSON.parse(localStorage.getItem('users') || '{}');
+
+  if (!users[email] || users[email] !== pass) {
+    alert('Неверный логин или пароль');
+    return;
+  }
+
+  window.currentUser = email;
+
+  if (email === ADMIN_LOGIN && pass === ADMIN_PASS) {
+    admin = true;
+    adminFab.style.display = 'block';
+  }
+
+  login.classList.add('hidden');
+  nftApp.classList.remove('hidden');
+  render();
+}
+
+function registerUser() {
+  const email = document.getElementById('email').value.trim();
+  const pass  = document.getElementById('pass').value.trim();
+
+  if (!email || !pass) return alert('Заполните все поля');
+  
+
+  const users = JSON.parse(localStorage.getItem('users') || '{}');
+
+  if (users[email]) return alert('Пользователь уже существует');
+
+  users[email] = pass;
+  localStorage.setItem('users', JSON.stringify(users));
+
+  alert('Регистрация успешна, теперь войдите');
+}
+
+function toggleAdminPanel(){ adminPanel.classList.toggle('open'); }
+
+function openPay(name){
+  title.textContent = 'Оплата: ' + name;
+  paymentOptions.innerHTML = '';
+
+  ['Humo','UzCard'].forEach(t=>{
+    const card = Math.floor(Math.random()*9000+1000) + '-' + Math.floor(Math.random()*9000+1000);
+    const div = document.createElement('div');
+    div.className='payment-option';
+    div.innerHTML = `
+      <strong>${t}</strong><br>
+      <small>Переведите <b>${name}</b> на карту:</small><br>
+      <b>${card}</b><br>
+      <small>После оплаты отправьте скриншот админу</small>
+    `;
+
+    div.onclick = ()=>{
+      pendingPayments.push({
+        user: currentUser,
+        nft: name,
+        card: t + ' ' + card,
+        time: new Date().toLocaleString()
+      });
+      alert('Переведите деньги на карту и отправьте скриншот админу');
+      closePayment();
+    };
+
+    paymentOptions.appendChild(div);
+  });
+
+  modal.style.display='flex';
+}
+
+function closePayment(){ modal.style.display='none'; }
+
+function adminAdd() {
+  const name = aName.value; const video = aVideo.value; const price = +aPrice.value;
+  if (!name || !video || !price) return alert('Заполните все поля');
+  nfts.push({ name, video, price, available: true });
+  render();
+}
+function adminToggle() { nfts.forEach(n => n.available = !n.available); render(); }
+function removeNFT(i) { nfts.splice(i, 1); render(); }
+
+render();
+</script>
+</body>
+</html>
